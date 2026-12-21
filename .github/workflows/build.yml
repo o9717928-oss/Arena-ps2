@@ -24,13 +24,16 @@ jobs:
           unzip -q arena-ps2.zip -d arena
           test -f arena/arena-ps2/Makefile
 
+      
       - name: Compilar jogo para PS2
         run: |
           docker run --rm \
             -v "$GITHUB_WORKSPACE/arena/arena-ps2:/src" \
             -w /src \
+            --entrypoint /bin/sh \
             ps2dev/ps2dev:latest \
-            make clean all
+            -c "apk add --no-cache make && make clean all"
+          
 
       - name: Gerar ISO
         run: |

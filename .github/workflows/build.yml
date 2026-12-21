@@ -1,1 +1,53 @@
 
+name: Compilar Arena PS2
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Instalar ferramentas de ISO
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xorriso unzip
+
+      - name: Extrair projeto
+        run: |
+          mkdir arena
+          unzip -q arena-ps2.zip -d arena
+          test -f arena/arena-ps2/Makefile
+
+      - name: Compilar jogo para PS2
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE/arena/arena-ps2:/src" \
+            -w /src \
+            ps2dev/ps2dev:latest \
+            make clean all
+
+      - name: Gerar ISO
+        run: |
+          cd arena/arena-ps2
+          sh scripts/make_iso.sh
+
+      - name: Conferir resultados
+        run: |
+          test -s arena.elf
+          test -s build/ARENA_PS2.iso
+        working-directory: arena/arena-ps2
+
+      - name: Disponibilizar arquivos
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARENA-PS2-v0.1
+          path: |
+            arena/arena-ps2/arena.elf
+            arena/arena-ps2/build/ARENA_PS2.iso
+            arena/arena-ps2/README.md
+          if-no-files-found: error

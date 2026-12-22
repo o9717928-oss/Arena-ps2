@@ -52,6 +52,13 @@ jobs:
               echo "===== FIM $f ====="
             fi
           done
+          for f in Makefile scripts/test_host.sh tests/test_logic.c tests/test_ai.c; do
+            if [ -f "$SRC/$f" ]; then
+              echo "===== INICIO EXTRA $f ====="
+              cat "$SRC/$f"
+              echo "===== FIM EXTRA $f ====="
+            fi
+          done
 
       - name: Executar testes da v0.2
         shell: sh

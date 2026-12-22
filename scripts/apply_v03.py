@@ -123,7 +123,7 @@ replace_once(
     "    if (state != PAD_STATE_STABLE && state != PAD_STATE_FINDCTP1) return 0;\n    if (padRead(port, 0, &st) == 0) return 0;",
     "    if (state != PAD_STATE_STABLE && state != PAD_STATE_FINDCTP1) return 0;\n"
     "    if (!pad_analog_mode[port]) {\n"
-    "        padSetMainMode(port, 0, PAD_MODE_DUALSHOCK, PAD_LOCK);\n"
+    "        padSetMainMode(port, 0, PAD_MMODE_DUALSHOCK, PAD_MMODE_LOCK);\n"
     "        pad_analog_mode[port] = 1;\n"
     "        return 0;\n"
     "    }\n"

@@ -28,4 +28,4 @@ Manter o elenco existente: Nimbo, Torrão, Lily, Brasa e Vesper. Os designs ser�
 - Teste no PS2 real pelo usuário antes de considerar a versão estável.
 
 ## Estado desta branch
-Início da etapa 0.4.0: branch isolada criada a partir de `arena-0.3.0-graphic-update`. O primeiro conceito ilustrado do Nimbo foi gerado como referência de direção artística. A integração dos sprites no renderizador e a compilação desta versão ainda estão pendentes; este documento não declara a versão como pronta.
+Início da etapa 0.4.0: branch isolada criada a partir de `arena-0.3.0-graphic-update`. Foram geradas artes originais de referência e spritesheets para Nimbo, Torrão, Lily, Brasa e Vesper, além de uma imagem de elenco. As imagens são incluídas no pacote de desenvolvimento; recorte, normalização, pivôs e integração efetiva ao renderizador PS2 ainda estão pendentes. A versão não é declarada pronta até passar pelos testes e pela compilação ELF.

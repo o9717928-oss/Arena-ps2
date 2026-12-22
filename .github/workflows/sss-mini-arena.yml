@@ -1,0 +1,53 @@
+name: SSS Mini Arena PS2 0.1 — Build ELF
+
+on:
+  push:
+    branches: [sss-mini-arena-0.1]
+    paths:
+      - 'sss-mini-arena-ps2/**'
+      - '.github/workflows/sss-mini-arena.yml'
+  workflow_dispatch:
+
+jobs:
+  build-elf:
+    runs-on: ubuntu-latest
+    container: ps2dev/ps2dev:latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install packaging tools
+        run: apk add --no-cache build-base zip
+
+      - name: Compile PS2 ELF
+        working-directory: sss-mini-arena-ps2
+        shell: sh
+        run: |
+          set -eu
+          make clean || true
+          make
+          test -s SSS_Mini_Arena.elf
+          file SSS_Mini_Arena.elf || true
+          ls -lh SSS_Mini_Arena.elf
+
+      - name: Create USB-ready ZIP
+        shell: sh
+        run: |
+          set -eu
+          mkdir -p out/SSS_Mini_Arena_PS2_0.1
+          cp sss-mini-arena-ps2/SSS_Mini_Arena.elf out/SSS_Mini_Arena_PS2_0.1/
+          cp sss-mini-arena-ps2/README.md out/SSS_Mini_Arena_PS2_0.1/LEIA-ME.txt
+          printf 'SSS Games\nProjeto: Mini Arena PS2\nVersao: 0.1\nCommit: %s\nBuild: GitHub Actions / PS2DEV\n' "$GITHUB_SHA" > out/SSS_Mini_Arena_PS2_0.1/BUILD_INFO.txt
+          cd out
+          zip -qr SSS_Mini_Arena_PS2_0.1_USB.zip SSS_Mini_Arena_PS2_0.1
+          test -s SSS_Mini_Arena_PS2_0.1_USB.zip
+
+      - name: Upload ELF and USB ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: SSS_Mini_Arena_PS2_0.1_USB
+          path: |
+            sss-mini-arena-ps2/SSS_Mini_Arena.elf
+            out/SSS_Mini_Arena_PS2_0.1_USB.zip
+          if-no-files-found: error
+          retention-days: 30

@@ -54,8 +54,6 @@ jobs:
           grep -q 'IN_MENU_LEFT' "$SRC/src/game.h"
           grep -q 'st.ljoy_h' "$SRC/src/pad_ps2.c"
           grep -q 'ledge_grab' "$SRC/src/game.c"
-          echo "===== AI.C ====="
-          cat "$SRC/src/ai.c"
 
       - name: Executar testes da base
         shell: sh

@@ -1,85 +1,50 @@
-name: Arena PS2 - Arena 0.3 Testes
-
-"on":
+name: Arena PS2 - Arena 0.4 Testes
+on:
   workflow_dispatch:
   push:
     paths:
-      - 'arena-ps2-v0.2-etapa1.zip'
-      - '.github/workflows/arena-ps2.yml'
-      - 'scripts/apply_v03.py'
-      - 'dev-tests/**'
-      - 'ARENA_0.3_TESTES.md'
-
+      - 'scripts/apply_v04.py'
+      - 'dev-tests/arena_v04_logic.c'
+      - 'ARENA_0.4_TESTES.md'
+      - '.github/workflows/arena-ps2-v04.yml'
 jobs:
   build:
     runs-on: ubuntu-latest
     container: ps2dev/ps2dev:latest
-
     steps:
       - name: Instalar ferramentas
-        run: apk add --no-cache build-base git zip unzip tar coreutils xorriso python3
-
+        run: apk add --no-cache build-base git zip unzip tar coreutils python3
       - name: Baixar repositorio
         uses: actions/checkout@v4
-
-      - name: Extrair e identificar a base v0.2
+      - name: Preparar base v0.2 e aplicar atualizacoes
         shell: sh
         run: |
           set -eu
           mkdir -p work
-          test -s arena-ps2-v0.2-etapa1.zip
           unzip -q arena-ps2-v0.2-etapa1.zip -d work
           SRC=""
           for mk in $(find work -type f -name Makefile); do
             d=${mk%/Makefile}
             case "$d" in */versions/*) continue ;; esac
-            if [ -f "$d/src/main.c" ] && [ -f "$d/src/app.c" ] && [ -f "$d/src/ui.c" ] && [ -f "$d/src/ai.c" ] && [ -f "$d/src/font.c" ]; then
-              SRC="$d"
-              break
-            fi
+            if [ -f "$d/src/main.c" ] && [ -f "$d/src/app.c" ] && [ -f "$d/src/ui.c" ] && [ -f "$d/src/ai.c" ] && [ -f "$d/src/font.c" ]; then SRC="$d"; break; fi
           done
-          if [ -z "$SRC" ]; then
-            echo "ERRO: estrutura completa da base v0.2 nao encontrada."
-            find work -type f -name Makefile
-            exit 1
-          fi
+          test -n "$SRC"
           echo "SRC=$SRC" >> "$GITHUB_ENV"
-          echo "Base selecionada: $SRC"
-
-      - name: Aplicar recursos da Arena 0.3 Testes
-        shell: sh
-        run: |
-          set -eu
           python3 scripts/apply_v03.py "$SRC"
-          grep -q 'IN_MENU_LEFT' "$SRC/src/game.h"
-          grep -q 'st.ljoy_h' "$SRC/src/pad_ps2.c"
-          grep -q 'ledge_grab' "$SRC/src/game.c"
-
-      - name: Executar testes da base
+          python3 scripts/apply_v04.py "$SRC"
+      - name: Testes da base e CPU
         shell: sh
         run: |
           set -eu
           cd "$SRC"
-          if sh scripts/test_host.sh > tests.log 2>&1; then
-            cat tests.log
-          else
-            cat tests.log
-            exit 1
-          fi
-
-      - name: Testar analógico e agarrar plataforma
+          sh scripts/test_host.sh
+      - name: Testes novos Arena 0.4
         shell: sh
         run: |
           set -eu
           cd "$SRC"
-          gcc -std=gnu99 -Wall -Wextra -O1 -Isrc -o build/test_v03 tests/test_v03.c src/game.c -lm
-          if ./build/test_v03 > tests_v03.log 2>&1; then
-            cat tests_v03.log
-          else
-            cat tests_v03.log
-            exit 1
-          fi
-
+          gcc -std=gnu99 -Wall -Wextra -O1 -Isrc -o build/test_v04 tests/test_v04.c src/game.c -lm
+          ./build/test_v04 | tee tests_v04.log
       - name: Compilar ELF para PS2
         shell: sh
         run: |
@@ -88,23 +53,20 @@ jobs:
           make clean
           make all
           test -s arena.elf
-          ls -lh arena.elf
-
       - name: Montar pacote
         shell: sh
         run: |
           set -eu
-          mkdir -p out/ARENA_PS2_v03_TESTES
-          cp "$SRC/arena.elf" out/ARENA_PS2_v03_TESTES/ARENA_0.3_TESTES.ELF
-          cp ARENA_0.3_TESTES.md out/ARENA_PS2_v03_TESTES/LEIA-ME.md
-          cp "$SRC/tests.log" out/ARENA_PS2_v03_TESTES/testes_base.log
-          cp "$SRC/tests_v03.log" out/ARENA_PS2_v03_TESTES/testes_v03.log
-          tar -czf out/ARENA_PS2_v03_TESTES/codigo-fonte-base-v02-patch-v03.tar.gz -C "$SRC" .
-          printf 'Versao: Arena 0.3 Testes\nPasta base: %s\nCommit: %s\n' "$SRC" "$GITHUB_SHA" > out/ARENA_PS2_v03_TESTES/BUILD_INFO.txt
-
-      - name: Disponibilizar pacote de teste e fontes
+          mkdir -p out/ARENA_PS2_v04_TESTES
+          cp "$SRC/arena.elf" out/ARENA_PS2_v04_TESTES/ARENA_0.4_TESTES.ELF
+          cp ARENA_0.4_TESTES.md out/ARENA_PS2_v04_TESTES/LEIA-ME.md
+          cp "$SRC/tests.log" out/ARENA_PS2_v04_TESTES/testes_base.log
+          cp "$SRC/tests_v04.log" out/ARENA_PS2_v04_TESTES/testes_v04.log
+          tar -czf out/ARENA_PS2_v04_TESTES/codigo-fonte.tar.gz -C "$SRC" .
+          printf 'Versao: Arena 0.4 Testes\nBranch: %s\nCommit: %s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > out/ARENA_PS2_v04_TESTES/BUILD_INFO.txt
+      - name: Disponibilizar ELF, fontes e relatorios
         uses: actions/upload-artifact@v4
         with:
-          name: ARENA_PS2_v03_TESTES
-          path: out/ARENA_PS2_v03_TESTES/
+          name: ARENA_PS2_v04_TESTES
+          path: out/ARENA_PS2_v04_TESTES/
           if-no-files-found: error

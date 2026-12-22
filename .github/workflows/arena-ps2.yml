@@ -42,16 +42,6 @@ jobs:
           fi
           echo "SRC=$SRC" >> "$GITHUB_ENV"
           echo "Codigo v0.2 selecionado em: $SRC"
-          ls -l "$SRC/src"
-          echo "===== INVENTARIO SRC ====="
-          find "$SRC/src" -maxdepth 1 -type f -print
-          for f in pad.h pad_ps2.c game.h game.c app.h app.c main.c; do
-            if [ -f "$SRC/src/$f" ]; then
-              echo "===== INICIO $f ====="
-              cat "$SRC/src/$f"
-              echo "===== FIM $f ====="
-            fi
-          done
 
       - name: Executar testes da v0.2
         shell: sh

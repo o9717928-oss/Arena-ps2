@@ -1,4 +1,3 @@
-
 name: Arena PS2 - compilar v0.2
 
 "on":
@@ -20,32 +19,43 @@ jobs:
       - name: Baixar repositorio
         uses: actions/checkout@v4
 
-      - name: Preparar codigo
+      - name: Extrair e identificar a v0.2
+        shell: sh
         run: |
+          set -eu
           mkdir -p work
-          if [ -f arena-ps2-v0.2-etapa1.zip ]; then
-            unzip -q arena-ps2-v0.2-etapa1.zip -d work
-          else
-            echo "ZIP da v0.2 nao encontrado na raiz do repositorio."
-            exit 1
-          fi
-          SRC=$(find work -name Makefile -print -quit | xargs dirname)
-          if [ -z "$SRC" ] || [ ! -f "$SRC/Makefile" ]; then
-            echo "Makefile nao encontrado."
+          test -s arena-ps2-v0.2-etapa1.zip
+          unzip -q arena-ps2-v0.2-etapa1.zip -d work
+          SRC=""
+          for mk in $(find work -type f -name Makefile); do
+            d=${mk%/Makefile}
+            case "$d" in */versions/*) continue ;; esac
+            if [ -f "$d/src/main.c" ] && [ -f "$d/src/app.c" ] && [ -f "$d/src/ui.c" ] && [ -f "$d/src/ai.c" ] && [ -f "$d/src/font.c" ]; then
+              SRC="$d"
+              break
+            fi
+          done
+          if [ -z "$SRC" ]; then
+            echo "ERRO: estrutura completa da v0.2 nao encontrada."
+            find work -type f -name Makefile
             exit 1
           fi
           echo "SRC=$SRC" >> "$GITHUB_ENV"
-          echo "Codigo encontrado em $SRC"
-          ls "$SRC"
+          echo "Codigo v0.2 selecionado em: $SRC"
+          ls -l "$SRC/src"
 
-      - name: Executar testes obrigatorios
+      - name: Executar testes da v0.2
+        shell: sh
         run: |
+          set -eu
           cd "$SRC"
-          set -o pipefail
-          sh scripts/test_host.sh 2>&1 | tee tests.log
+          sh scripts/test_host.sh > tests.log 2>&1
+          cat tests.log
 
       - name: Compilar ELF para PS2
+        shell: sh
         run: |
+          set -eu
           cd "$SRC"
           make clean
           make all
@@ -53,15 +63,18 @@ jobs:
           ls -lh arena.elf
 
       - name: Montar pacote
+        shell: sh
         run: |
+          set -eu
           mkdir -p out/ARENA_PS2_v02
           cp "$SRC/arena.elf" out/ARENA_PS2_v02/arena.elf
           cp "$SRC/README.md" out/ARENA_PS2_v02/LEIA-ME.md
           cp "$SRC/tests.log" out/ARENA_PS2_v02/tests.log
+          printf 'Versao: v0.2\nPasta compilada: %s\nCommit: %s\n' "$SRC" "$GITHUB_SHA" > out/ARENA_PS2_v02/BUILD_INFO.txt
 
       - name: Disponibilizar ELF
         uses: actions/upload-artifact@v4
         with:
-          name: ARENA_PS2_v02
+          name: ARENA_PS2_v02_CORRETO
           path: out/ARENA_PS2_v02/
-
+          if-no-files-found: error

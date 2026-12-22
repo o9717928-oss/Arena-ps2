@@ -9,3 +9,5 @@ Limitações: áudio ainda não integrado; combos encadeados e animações dedic
 Compilacao automatizada configurada para esta branch experimental.
 
 Patch de combate revisado.
+
+Relatorio de testes atualizado para incluir logs completos.

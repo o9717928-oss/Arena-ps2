@@ -37,14 +37,15 @@ jobs:
         run: |
           set -eu
           cd "$SRC"
-          sh scripts/test_host.sh
+          sh scripts/test_host.sh > tests.log 2>&1
+          cat tests.log
       - name: Testes novos Arena 0.4
         shell: sh
         run: |
           set -eu
           cd "$SRC"
           gcc -std=gnu99 -Wall -Wextra -O1 -Isrc -o build/test_v04 tests/test_v04.c src/game.c -lm
-          ./build/test_v04 | tee tests_v04.log
+          if ./build/test_v04 > tests_v04.log 2>&1; then cat tests_v04.log; else cat tests_v04.log; exit 1; fi
       - name: Compilar ELF para PS2
         shell: sh
         run: |

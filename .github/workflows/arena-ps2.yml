@@ -1,4 +1,4 @@
-name: Arena PS2 - compilar v0.2
+name: Arena PS2 - Arena 0.3 Testes
 
 "on":
   workflow_dispatch:
@@ -41,8 +41,17 @@ jobs:
             exit 1
           fi
           echo "SRC=$SRC" >> "$GITHUB_ENV"
-          echo "Codigo v0.2 selecionado em: $SRC"
+          echo "Codigo base para Arena 0.3 Testes selecionado em: $SRC"
           ls -l "$SRC/src"
+          echo "===== INVENTARIO SRC ====="
+          find "$SRC/src" -maxdepth 1 -type f -print
+          for f in pad.h pad_ps2.c game.h game.c app.h app.c main.c; do
+            if [ -f "$SRC/src/$f" ]; then
+              echo "===== INICIO $f ====="
+              cat "$SRC/src/$f"
+              echo "===== FIM $f ====="
+            fi
+          done
 
       - name: Executar testes da v0.2
         shell: sh

@@ -181,6 +181,20 @@ replace_once(app_c, "    if (pr & IN_LEFT)  *sel = (*sel + NUM_CHARS - 1) % NUM_
             "    if (pr & IN_MENU_RIGHT) *sel = (*sel + 1) % NUM_CHARS;",
             "navegacao horizontal da selecao")
 
+# Mantem as simulacoes antigas: setas navegam nos menus; IN_LEFT/RIGHT continuam sendo direcao de luta.
+app_test = root / "tests" / "test_app.c"
+if app_test.exists():
+    data = app_test.read_text(encoding="utf-8")
+    data = data.replace("tap0(&a, IN_DOWN)", "tap0(&a, IN_MENU_DOWN)")
+    data = data.replace("tap0(&a, IN_RIGHT)", "tap0(&a, IN_MENU_RIGHT)")
+    data = data.replace("tap1(&a, IN_RIGHT)", "tap1(&a, IN_MENU_RIGHT)")
+    data = data.replace(
+        "static const unsigned btn[] = { IN_LEFT, IN_RIGHT, IN_UP, IN_DOWN, IN_JUMP, IN_ATTACK, IN_START, IN_SELECT, IN_CIRCLE, IN_TRIANGLE, IN_L1, IN_R1 };",
+        "static const unsigned btn[] = { IN_MENU_LEFT, IN_MENU_RIGHT, IN_MENU_UP, IN_MENU_DOWN, IN_LEFT, IN_RIGHT, IN_UP, IN_DOWN, IN_JUMP, IN_ATTACK, IN_START, IN_SELECT, IN_CIRCLE, IN_TRIANGLE, IN_L1, IN_R1 };"
+    )
+    data = data.replace("btn[(s >> 12) % 12]", "btn[(s >> 12) % 16]")
+    app_test.write_text(data, encoding="utf-8")
+
 test_source = Path(__file__).resolve().parent.parent / "dev-tests" / "arena_v03_logic.c"
 test_dest = root / "tests" / "test_v03.c"
 test_dest.parent.mkdir(parents=True, exist_ok=True)

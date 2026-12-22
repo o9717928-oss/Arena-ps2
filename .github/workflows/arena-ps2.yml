@@ -1,1 +1,67 @@
 
+name: Arena PS2 - compilar v0.2
+
+"on":
+  workflow_dispatch:
+  push:
+    paths:
+      - 'arena-ps2-v0.2-etapa1.zip'
+      - '.github/workflows/arena-ps2.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ps2dev/ps2dev:latest
+
+    steps:
+      - name: Instalar ferramentas
+        run: apk add --no-cache build-base git zip unzip tar coreutils xorriso
+
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar codigo
+        run: |
+          mkdir -p work
+          if [ -f arena-ps2-v0.2-etapa1.zip ]; then
+            unzip -q arena-ps2-v0.2-etapa1.zip -d work
+          else
+            echo "ZIP da v0.2 nao encontrado na raiz do repositorio."
+            exit 1
+          fi
+          SRC=$(find work -name Makefile -print -quit | xargs dirname)
+          if [ -z "$SRC" ] || [ ! -f "$SRC/Makefile" ]; then
+            echo "Makefile nao encontrado."
+            exit 1
+          fi
+          echo "SRC=$SRC" >> "$GITHUB_ENV"
+          echo "Codigo encontrado em $SRC"
+          ls "$SRC"
+
+      - name: Executar testes obrigatorios
+        run: |
+          cd "$SRC"
+          set -o pipefail
+          sh scripts/test_host.sh 2>&1 | tee tests.log
+
+      - name: Compilar ELF para PS2
+        run: |
+          cd "$SRC"
+          make clean
+          make all
+          test -s arena.elf
+          ls -lh arena.elf
+
+      - name: Montar pacote
+        run: |
+          mkdir -p out/ARENA_PS2_v02
+          cp "$SRC/arena.elf" out/ARENA_PS2_v02/arena.elf
+          cp "$SRC/README.md" out/ARENA_PS2_v02/LEIA-ME.md
+          cp "$SRC/tests.log" out/ARENA_PS2_v02/tests.log
+
+      - name: Disponibilizar ELF
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARENA_PS2_v02
+          path: out/ARENA_PS2_v02/
+

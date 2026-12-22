@@ -64,9 +64,9 @@ jobs:
         shell: sh
         run: |
           set -eu
-          mkdir -p out/ARENA_PS2_v030_GRAPHIC_UPDATE
-          cp "$SRC/arena.elf" out/ARENA_PS2_v025_OFICIAL/ARENA_PS2_0.3.0_GRAPHIC_UPDATE.ELF
-          cp ARENA_0.2.5_OFICIAL.md out/ARENA_PS2_v025_OFICIAL/LEIA-ME.md
+          mkdir -p out/ARENA_PS2_0.3.0_GRAPHIC_UPDATE
+          cp "$SRC/arena.elf" out/ARENA_PS2_0.3.0_GRAPHIC_UPDATE/ARENA_PS2_0.3.0_GRAPHIC_UPDATE.ELF
+          cp ARENA_0.3.0_GRAPHIC_UPDATE.md out/ARENA_PS2_v025_OFICIAL/LEIA-ME.md
           cp "$SRC/tests.log" out/ARENA_PS2_v025_OFICIAL/RELATORIO_TESTES.log
           tar -czf out/ARENA_PS2_v025_OFICIAL/CODIGO_FONTE.tar.gz -C "$SRC" .
           printf 'Versao: Arena PS2 0.3.0 Graphic Update\nBranch: %s\nCommit: %s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > out/ARENA_PS2_v025_OFICIAL/BUILD_INFO.txt
@@ -75,7 +75,7 @@ jobs:
       - name: Disponibilizar arquivos oficiais
         uses: actions/upload-artifact@v4
         with:
-          name: ARENA_PS2_0.2.5_OFICIAL
+          name: ARENA_PS2_0.3.0_GRAPHIC_UPDATE
           path: |
             out/ARENA_PS2_0.3.0_GRAPHIC_UPDATE.zip
             out/ARENA_PS2_v025_OFICIAL/ARENA_PS2_0.2.5_OFICIAL.ELF

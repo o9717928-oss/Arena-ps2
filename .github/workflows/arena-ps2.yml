@@ -6,6 +6,9 @@ name: Arena PS2 - Arena 0.3 Testes
     paths:
       - 'arena-ps2-v0.2-etapa1.zip'
       - '.github/workflows/arena-ps2.yml'
+      - 'scripts/apply_v03.py'
+      - 'dev-tests/**'
+      - 'ARENA_0.3_TESTES.md'
 
 jobs:
   build:
@@ -14,12 +17,12 @@ jobs:
 
     steps:
       - name: Instalar ferramentas
-        run: apk add --no-cache build-base git zip unzip tar coreutils xorriso
+        run: apk add --no-cache build-base git zip unzip tar coreutils xorriso python3
 
       - name: Baixar repositorio
         uses: actions/checkout@v4
 
-      - name: Extrair e identificar a v0.2
+      - name: Extrair e identificar a base v0.2
         shell: sh
         run: |
           set -eu
@@ -36,37 +39,38 @@ jobs:
             fi
           done
           if [ -z "$SRC" ]; then
-            echo "ERRO: estrutura completa da v0.2 nao encontrada."
+            echo "ERRO: estrutura completa da base v0.2 nao encontrada."
             find work -type f -name Makefile
             exit 1
           fi
           echo "SRC=$SRC" >> "$GITHUB_ENV"
-          echo "Codigo base para Arena 0.3 Testes selecionado em: $SRC"
-          ls -l "$SRC/src"
-          echo "===== INVENTARIO SRC ====="
-          find "$SRC/src" -maxdepth 1 -type f -print
-          for f in pad.h pad_ps2.c game.h game.c app.h app.c main.c; do
-            if [ -f "$SRC/src/$f" ]; then
-              echo "===== INICIO $f ====="
-              cat "$SRC/src/$f"
-              echo "===== FIM $f ====="
-            fi
-          done
-          for f in Makefile scripts/test_host.sh tests/test_logic.c tests/test_ai.c; do
-            if [ -f "$SRC/$f" ]; then
-              echo "===== INICIO EXTRA $f ====="
-              cat "$SRC/$f"
-              echo "===== FIM EXTRA $f ====="
-            fi
-          done
+          echo "Base selecionada: $SRC"
 
-      - name: Executar testes da v0.2
+      - name: Aplicar recursos da Arena 0.3 Testes
+        shell: sh
+        run: |
+          set -eu
+          python3 scripts/apply_v03.py "$SRC"
+          grep -q 'IN_MENU_LEFT' "$SRC/src/game.h"
+          grep -q 'st.ljoy_h' "$SRC/src/pad_ps2.c"
+          grep -q 'ledge_grab' "$SRC/src/game.c"
+
+      - name: Executar testes da base
         shell: sh
         run: |
           set -eu
           cd "$SRC"
           sh scripts/test_host.sh > tests.log 2>&1
           cat tests.log
+
+      - name: Testar analógico e agarrar plataforma
+        shell: sh
+        run: |
+          set -eu
+          cd "$SRC"
+          gcc -std=gnu99 -Wall -Wextra -O1 -Isrc -o build/test_v03 tests/test_v03.c src/game.c -lm
+          ./build/test_v03 > tests_v03.log 2>&1
+          cat tests_v03.log
 
       - name: Compilar ELF para PS2
         shell: sh
@@ -82,15 +86,16 @@ jobs:
         shell: sh
         run: |
           set -eu
-          mkdir -p out/ARENA_PS2_v02
-          cp "$SRC/arena.elf" out/ARENA_PS2_v02/arena.elf
-          cp "$SRC/README.md" out/ARENA_PS2_v02/LEIA-ME.md
-          cp "$SRC/tests.log" out/ARENA_PS2_v02/tests.log
-          printf 'Versao: v0.2\nPasta compilada: %s\nCommit: %s\n' "$SRC" "$GITHUB_SHA" > out/ARENA_PS2_v02/BUILD_INFO.txt
+          mkdir -p out/ARENA_PS2_v03_TESTES
+          cp "$SRC/arena.elf" out/ARENA_PS2_v03_TESTES/ARENA_0.3_TESTES.ELF
+          cp ARENA_0.3_TESTES.md out/ARENA_PS2_v03_TESTES/LEIA-ME.md
+          cp "$SRC/tests.log" out/ARENA_PS2_v03_TESTES/testes_base.log
+          cp "$SRC/tests_v03.log" out/ARENA_PS2_v03_TESTES/testes_v03.log
+          printf 'Versao: Arena 0.3 Testes\\nPasta base: %s\\nCommit: %s\\n' "$SRC" "$GITHUB_SHA" > out/ARENA_PS2_v03_TESTES/BUILD_INFO.txt
 
-      - name: Disponibilizar ELF
+      - name: Disponibilizar ELF de teste
         uses: actions/upload-artifact@v4
         with:
-          name: ARENA_PS2_v02_CORRETO
-          path: out/ARENA_PS2_v02/
+          name: ARENA_PS2_v03_TESTES
+          path: out/ARENA_PS2_v03_TESTES/
           if-no-files-found: error

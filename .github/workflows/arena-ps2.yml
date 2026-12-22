@@ -73,8 +73,12 @@ jobs:
           set -eu
           cd "$SRC"
           gcc -std=gnu99 -Wall -Wextra -O1 -Isrc -o build/test_v03 tests/test_v03.c src/game.c -lm
-          ./build/test_v03 > tests_v03.log 2>&1
-          cat tests_v03.log
+          if ./build/test_v03 > tests_v03.log 2>&1; then
+            cat tests_v03.log
+          else
+            cat tests_v03.log
+            exit 1
+          fi
 
       - name: Compilar ELF para PS2
         shell: sh

@@ -60,8 +60,12 @@ jobs:
         run: |
           set -eu
           cd "$SRC"
-          sh scripts/test_host.sh > tests.log 2>&1
-          cat tests.log
+          if sh scripts/test_host.sh > tests.log 2>&1; then
+            cat tests.log
+          else
+            cat tests.log
+            exit 1
+          fi
 
       - name: Testar analógico e agarrar plataforma
         shell: sh

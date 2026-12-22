@@ -113,6 +113,12 @@ replace_once(
 pad_c = src / "pad_ps2.c"
 replace_once(
     pad_c,
+    "        pad_open_ok[port] = padPortOpen(port, 0, padbuf[port]);\n        if (!pad_open_ok[port]) printf(\"arena: padPortOpen(%d) falhou\\n\", port);",
+    "        pad_open_ok[port] = padPortOpen(port, 0, padbuf[port]);\n        if (!pad_open_ok[port]) printf(\"arena: padPortOpen(%d) falhou\\n\", port);",
+    "confirmar inicializacao do controle",
+)
+replace_once(
+    pad_c,
     "    if (btn & PAD_LEFT)     out |= IN_LEFT;\n"
     "    if (btn & PAD_RIGHT)    out |= IN_RIGHT;\n"
     "    if (btn & PAD_UP)       out |= IN_UP;\n"
@@ -146,4 +152,11 @@ test_source = Path(__file__).resolve().parent.parent / "dev-tests" / "arena_v03_
 test_dest = root / "tests" / "test_v03.c"
 test_dest.parent.mkdir(parents=True, exist_ok=True)
 shutil.copyfile(test_source, test_dest)
+# Os testes de fluxo do app simulam o direcional; mantem-nos alinhados ao novo mapa.
+app_test = root / "tests" / "test_app.c"
+if app_test.exists():
+    data = app_test.read_text(encoding="utf-8")
+    for old, new in (("IN_LEFT", "IN_MENU_LEFT"), ("IN_RIGHT", "IN_MENU_RIGHT"), ("IN_UP", "IN_MENU_UP"), ("IN_DOWN", "IN_MENU_DOWN")):
+        data = data.replace(old, new)
+    app_test.write_text(data, encoding="utf-8")
 print("Arena 0.3 Testes aplicada: analógico separado das setas + agarrar/saltar da borda.")

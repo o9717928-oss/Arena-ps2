@@ -48,6 +48,6 @@ int main(void)
     CHECK(g.p[0].vy < 0.0f, "salto da borda impulsiona para cima");
     CHECK(g.p[0].x > 112.0f, "salto da borda impulsiona para dentro da plataforma");
 
-    printf("%d verificacoes, %d falhas\n", 5, failures);
+    printf("%d verificacoes, %d falhas\n", 7, failures);
     return failures ? EXIT_FAILURE : EXIT_SUCCESS;
 }

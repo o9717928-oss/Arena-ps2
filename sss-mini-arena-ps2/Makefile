@@ -1,19 +1,21 @@
-EE_BIN = SSS_Mini_Arena.elf
-EE_OBJS = main.o
-EE_LIBS = -lgskit -ldmakit -lpad -lkernel -lm
-EE_INCS += -I$(PS2DEV)/gsKit/include
-EE_CFLAGS += -O2 -G0 -Wall -Wextra
+PS2_GCC = $(PS2DEV)/ee/bin/mips64r5900el-ps2-elf-gcc
+PS2SDK_EE_LIB = $(PS2SDK)/ee/lib
+GSKIT_LIB = $(GSKIT)/lib
+INCLUDES = -I$(PS2SDK)/ee/include -I$(PS2SDK)/common/include -I$(GSKIT)/include -I.
 
-# Explicit PS2SDK toolchain commands for the ps2dev container.
-EE_CC = mips64r5900el-ps2-elf-gcc
-EE_CXX = mips64r5900el-ps2-elf-g++
-EE_AS = mips64r5900el-ps2-elf-as
-EE_AR = mips64r5900el-ps2-elf-ar
-EE_STRIP = mips64r5900el-ps2-elf-strip
+CFLAGS = -D_EE -G0 -O2 -Wall -Wextra $(INCLUDES)
+LDFLAGS = -T$(PS2SDK)/ee/startup/linkfile -Wl,-zmax-page-size=128 -L$(PS2SDK_EE_LIB) -L$(GSKIT_LIB)
+LIBS = -lgskit -ldmakit -lpad -lkernel -lm
 
-all: $(EE_BIN)
+all: SSS_Mini_Arena.elf
+
+main.o: main.c
+	$(PS2_GCC) $(CFLAGS) -c $< -o $@
+
+SSS_Mini_Arena.elf: main.o
+	$(PS2_GCC) $(LDFLAGS) -o $@ $< $(LIBS)
 
 clean:
-	rm -f $(EE_OBJS) $(EE_BIN)
+	rm -f main.o SSS_Mini_Arena.elf
 
-include $(PS2SDK)/samples/Makefile.eeglobal
+.PHONY: all clean

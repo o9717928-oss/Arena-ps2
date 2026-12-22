@@ -3,7 +3,11 @@ name: Arena PS2 - 0.2.5 Oficial
   workflow_dispatch:
   push:
     paths:
-      - 'scripts/apply_v025.py.zlib.b64'
+      - 'scripts/apply_v025.part1.b64'
+      - 'scripts/apply_v025.part2a.b64'
+      - 'scripts/apply_v025.part2b.b64'
+      - 'scripts/apply_v025.part2c.b64'
+      - 'scripts/apply_v025.part2d.b64'
       - 'scripts/apply_v03.py'
       - 'scripts/apply_v04.py'
       - 'dev-tests/arena_v025_logic.c'
@@ -34,7 +38,7 @@ jobs:
           echo "SRC=$SRC" >> "$GITHUB_ENV"
           python3 scripts/apply_v03.py "$SRC"
           python3 scripts/apply_v04.py "$SRC"
-          python3 -c 'import zlib,base64,pathlib; p=pathlib.Path("scripts/apply_v025.py.zlib.b64"); pathlib.Path("scripts/apply_v025.py").write_bytes(zlib.decompress(base64.b64decode(p.read_text())))'
+          cat scripts/apply_v025.part1.b64 scripts/apply_v025.part2a.b64 scripts/apply_v025.part2b.b64 scripts/apply_v025.part2c.b64 scripts/apply_v025.part2d.b64 | base64 -d | python3 -c 'import zlib,sys; open("scripts/apply_v025.py","wb").write(zlib.decompress(sys.stdin.buffer.read()))'
           python3 scripts/apply_v025.py "$SRC"
       - name: Testes automatizados completos
         shell: sh

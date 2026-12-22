@@ -99,9 +99,10 @@ jobs:
           cp ARENA_0.3_TESTES.md out/ARENA_PS2_v03_TESTES/LEIA-ME.md
           cp "$SRC/tests.log" out/ARENA_PS2_v03_TESTES/testes_base.log
           cp "$SRC/tests_v03.log" out/ARENA_PS2_v03_TESTES/testes_v03.log
+          tar -czf out/ARENA_PS2_v03_TESTES/codigo-fonte-base-v02-patch-v03.tar.gz -C "$SRC" .
           printf 'Versao: Arena 0.3 Testes\nPasta base: %s\nCommit: %s\n' "$SRC" "$GITHUB_SHA" > out/ARENA_PS2_v03_TESTES/BUILD_INFO.txt
 
-      - name: Disponibilizar ELF de teste
+      - name: Disponibilizar pacote de teste e fontes
         uses: actions/upload-artifact@v4
         with:
           name: ARENA_PS2_v03_TESTES

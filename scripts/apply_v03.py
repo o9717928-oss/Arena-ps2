@@ -185,11 +185,4 @@ test_source = Path(__file__).resolve().parent.parent / "dev-tests" / "arena_v03_
 test_dest = root / "tests" / "test_v03.c"
 test_dest.parent.mkdir(parents=True, exist_ok=True)
 shutil.copyfile(test_source, test_dest)
-# Os testes de fluxo do app simulam o direcional; mantem-nos alinhados ao novo mapa.
-app_test = root / "tests" / "test_app.c"
-if app_test.exists():
-    data = app_test.read_text(encoding="utf-8")
-    for old, new in (("IN_LEFT", "IN_MENU_LEFT"), ("IN_RIGHT", "IN_MENU_RIGHT"), ("IN_UP", "IN_MENU_UP"), ("IN_DOWN", "IN_MENU_DOWN")):
-        data = data.replace(old, new)
-    app_test.write_text(data, encoding="utf-8")
 print("Arena 0.3 Testes aplicada: analógico separado das setas + agarrar/saltar da borda.")

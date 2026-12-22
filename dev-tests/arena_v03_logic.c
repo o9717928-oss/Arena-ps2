@@ -33,7 +33,7 @@ int main(void)
     game_init(&g, 1);
     g.p[0].x = 100.0f;
     g.p[0].y = 300.0f;
-    g.p[0].vx = 12.0f;
+    g.p[0].vx = 15.0f;
     g.p[0].vy = 0.0f;
     g.p[0].on_ground = 0;
     in[0] = 0;

@@ -1,56 +1,48 @@
-name: Arena PS2 - compilar v0.2
-
+name: Arena PS2 - 0.2.5 Oficial
 "on":
   workflow_dispatch:
   push:
     paths:
-      - 'arena-ps2-v0.2-etapa1.zip'
+      - 'scripts/apply_v025.py.zlib.b64'
+      - 'scripts/apply_v03.py'
+      - 'scripts/apply_v04.py'
+      - 'dev-tests/arena_v025_logic.c'
+      - 'ARENA_0.2.5_OFICIAL.md'
       - '.github/workflows/arena-ps2.yml'
-
 jobs:
   build:
     runs-on: ubuntu-latest
     container: ps2dev/ps2dev:latest
-
     steps:
       - name: Instalar ferramentas
-        run: apk add --no-cache build-base git zip unzip tar coreutils xorriso
-
+        run: apk add --no-cache build-base git zip unzip tar coreutils python3
       - name: Baixar repositorio
         uses: actions/checkout@v4
-
-      - name: Extrair e identificar a v0.2
+      - name: Preparar base original e aplicar atualizacoes
         shell: sh
         run: |
           set -eu
           mkdir -p work
-          test -s arena-ps2-v0.2-etapa1.zip
           unzip -q arena-ps2-v0.2-etapa1.zip -d work
           SRC=""
           for mk in $(find work -type f -name Makefile); do
             d=${mk%/Makefile}
             case "$d" in */versions/*) continue ;; esac
-            if [ -f "$d/src/main.c" ] && [ -f "$d/src/app.c" ] && [ -f "$d/src/ui.c" ] && [ -f "$d/src/ai.c" ] && [ -f "$d/src/font.c" ]; then
-              SRC="$d"
-              break
-            fi
+            if [ -f "$d/src/main.c" ] && [ -f "$d/src/app.c" ] && [ -f "$d/src/ui.c" ] && [ -f "$d/src/ai.c" ] && [ -f "$d/src/font.c" ]; then SRC="$d"; break; fi
           done
-          if [ -z "$SRC" ]; then
-            echo "ERRO: estrutura completa da v0.2 nao encontrada."
-            find work -type f -name Makefile
-            exit 1
-          fi
+          test -n "$SRC"
           echo "SRC=$SRC" >> "$GITHUB_ENV"
-          echo "Codigo v0.2 selecionado em: $SRC"
-
-      - name: Executar testes da v0.2
+          python3 scripts/apply_v03.py "$SRC"
+          python3 scripts/apply_v04.py "$SRC"
+          python3 -c 'import zlib,base64,pathlib; p=pathlib.Path("scripts/apply_v025.py.zlib.b64"); pathlib.Path("scripts/apply_v025.py").write_bytes(zlib.decompress(base64.b64decode(p.read_text())))'
+          python3 scripts/apply_v025.py "$SRC"
+      - name: Testes automatizados completos
         shell: sh
         run: |
           set -eu
           cd "$SRC"
           sh scripts/test_host.sh > tests.log 2>&1
           cat tests.log
-
       - name: Compilar ELF para PS2
         shell: sh
         run: |
@@ -60,20 +52,26 @@ jobs:
           make all
           test -s arena.elf
           ls -lh arena.elf
-
-      - name: Montar pacote
+      - name: Montar pacote oficial
         shell: sh
         run: |
           set -eu
-          mkdir -p out/ARENA_PS2_v02
-          cp "$SRC/arena.elf" out/ARENA_PS2_v02/arena.elf
-          cp "$SRC/README.md" out/ARENA_PS2_v02/LEIA-ME.md
-          cp "$SRC/tests.log" out/ARENA_PS2_v02/tests.log
-          printf 'Versao: v0.2\nPasta compilada: %s\nCommit: %s\n' "$SRC" "$GITHUB_SHA" > out/ARENA_PS2_v02/BUILD_INFO.txt
-
-      - name: Disponibilizar ELF
+          mkdir -p out/ARENA_PS2_v025_OFICIAL
+          cp "$SRC/arena.elf" out/ARENA_PS2_v025_OFICIAL/ARENA_PS2_0.2.5_OFICIAL.ELF
+          cp ARENA_0.2.5_OFICIAL.md out/ARENA_PS2_v025_OFICIAL/LEIA-ME.md
+          cp "$SRC/tests.log" out/ARENA_PS2_v025_OFICIAL/RELATORIO_TESTES.log
+          tar -czf out/ARENA_PS2_v025_OFICIAL/CODIGO_FONTE.tar.gz -C "$SRC" .
+          printf 'Versao: Arena PS2 0.2.5 Oficial\nBranch: %s\nCommit: %s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > out/ARENA_PS2_v025_OFICIAL/BUILD_INFO.txt
+          cd out
+          zip -qr ARENA_PS2_0.2.5_OFICIAL.zip ARENA_PS2_v025_OFICIAL
+      - name: Disponibilizar arquivos oficiais
         uses: actions/upload-artifact@v4
         with:
-          name: ARENA_PS2_v02_CORRETO
-          path: out/ARENA_PS2_v02/
+          name: ARENA_PS2_0.2.5_OFICIAL
+          path: |
+            out/ARENA_PS2_0.2.5_OFICIAL.zip
+            out/ARENA_PS2_v025_OFICIAL/ARENA_PS2_0.2.5_OFICIAL.ELF
+            out/ARENA_PS2_v025_OFICIAL/CODIGO_FONTE.tar.gz
+            out/ARENA_PS2_v025_OFICIAL/LEIA-ME.md
+            out/ARENA_PS2_v025_OFICIAL/RELATORIO_TESTES.log
           if-no-files-found: error

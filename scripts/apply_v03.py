@@ -155,6 +155,20 @@ replace_once(
     "mapear analógico e separar setas",
 )
 
+ai_c = src / "ai.c"
+replace_once(
+    ai_c,
+    "    if (a->difficulty == AI_DUMMY || !p->alive) { a->prev_out = 0; return 0; }",
+    "    if (a->difficulty == AI_DUMMY || !p->alive) { a->prev_out = 0; return 0; }\n"
+    "    /* CPU solta a borda com um salto, evitando ficar presa na plataforma. */\n"
+    "    if (p->ledge_grab) {\n"
+    "        out = (a->prev_out & IN_JUMP) ? 0 : IN_JUMP;\n"
+    "        a->prev_out = out;\n"
+    "        return out;\n"
+    "    }",
+    "recuperacao da CPU ao agarrar plataforma",
+)
+
 app_c = src / "app.c"
 replace_once(app_c, "    if (pr & IN_UP)   *cur = (*cur + count - 1) % count;\n"
                     "    if (pr & IN_DOWN) *cur = (*cur + 1) % count;",

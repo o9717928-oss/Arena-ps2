@@ -7,3 +7,5 @@ Implementado: analógico para direção; X pulo; Quadrado ataque leve; Triângul
 Limitações: áudio ainda não integrado; combos encadeados e animações dedicadas por golpe ainda incompletos; não há coleta física de arma no cenário; teste final no hardware PS2 ainda necessário.
 
 Compilacao automatizada configurada para esta branch experimental.
+
+Patch de combate revisado.

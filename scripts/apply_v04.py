@@ -49,7 +49,7 @@ old='''    /* ---- ataque basico ---- */
         p->hit_mask = 0;
     }
     if (p->attack_timer > 0) {
-        apply_hits(g, i);
+        apply_hits(g, i);          /* usa o frame atual do ataque */
         p->attack_timer--;
         if (p->attack_timer == 0) p->attack_cooldown = ATTACK_COOLDOWN;
     }

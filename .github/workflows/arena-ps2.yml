@@ -1,4 +1,4 @@
-name: Arena PS2 - 0.2.5 Oficial
+name: Arena PS2 - 0.3.0 Graphic Update
 "on":
   workflow_dispatch:
   push:
@@ -10,8 +10,10 @@ name: Arena PS2 - 0.2.5 Oficial
       - 'scripts/apply_v025.part2d.b64'
       - 'scripts/apply_v03.py'
       - 'scripts/apply_v04.py'
+      - 'scripts/apply_v030.zlib.b64'
+      - 'ARENA_0.3.0_GRAPHIC_UPDATE.md'
       - 'dev-tests/arena_v025_logic.c'
-      - 'ARENA_0.2.5_OFICIAL.md'
+      - 'ARENA_0.3.0_GRAPHIC_UPDATE.md'
       - '.github/workflows/arena-ps2.yml'
 jobs:
   build:
@@ -40,6 +42,8 @@ jobs:
           python3 scripts/apply_v04.py "$SRC"
           cat scripts/apply_v025.part1.b64 scripts/apply_v025.part2a.b64 scripts/apply_v025.part2b.b64 scripts/apply_v025.part2c.b64 scripts/apply_v025.part2d.b64 | base64 -d | python3 -c 'import zlib,sys; open("scripts/apply_v025.py","wb").write(zlib.decompress(sys.stdin.buffer.read()))'
           python3 scripts/apply_v025.py "$SRC"
+          base64 -d scripts/apply_v030.zlib.b64 | python3 -c 'import zlib,sys; open("scripts/apply_v030.py","wb").write(zlib.decompress(sys.stdin.buffer.read()))'
+          python3 scripts/apply_v030.py "$SRC"
       - name: Testes automatizados completos
         shell: sh
         run: |
@@ -60,20 +64,20 @@ jobs:
         shell: sh
         run: |
           set -eu
-          mkdir -p out/ARENA_PS2_v025_OFICIAL
-          cp "$SRC/arena.elf" out/ARENA_PS2_v025_OFICIAL/ARENA_PS2_0.2.5_OFICIAL.ELF
+          mkdir -p out/ARENA_PS2_v030_GRAPHIC_UPDATE
+          cp "$SRC/arena.elf" out/ARENA_PS2_v025_OFICIAL/ARENA_PS2_0.3.0_GRAPHIC_UPDATE.ELF
           cp ARENA_0.2.5_OFICIAL.md out/ARENA_PS2_v025_OFICIAL/LEIA-ME.md
           cp "$SRC/tests.log" out/ARENA_PS2_v025_OFICIAL/RELATORIO_TESTES.log
           tar -czf out/ARENA_PS2_v025_OFICIAL/CODIGO_FONTE.tar.gz -C "$SRC" .
-          printf 'Versao: Arena PS2 0.2.5 Oficial\nBranch: %s\nCommit: %s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > out/ARENA_PS2_v025_OFICIAL/BUILD_INFO.txt
+          printf 'Versao: Arena PS2 0.3.0 Graphic Update\nBranch: %s\nCommit: %s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > out/ARENA_PS2_v025_OFICIAL/BUILD_INFO.txt
           cd out
-          zip -qr ARENA_PS2_0.2.5_OFICIAL.zip ARENA_PS2_v025_OFICIAL
+          zip -qr ARENA_PS2_0.3.0_GRAPHIC_UPDATE.zip ARENA_PS2_v025_OFICIAL
       - name: Disponibilizar arquivos oficiais
         uses: actions/upload-artifact@v4
         with:
           name: ARENA_PS2_0.2.5_OFICIAL
           path: |
-            out/ARENA_PS2_0.2.5_OFICIAL.zip
+            out/ARENA_PS2_0.3.0_GRAPHIC_UPDATE.zip
             out/ARENA_PS2_v025_OFICIAL/ARENA_PS2_0.2.5_OFICIAL.ELF
             out/ARENA_PS2_v025_OFICIAL/CODIGO_FONTE.tar.gz
             out/ARENA_PS2_v025_OFICIAL/LEIA-ME.md

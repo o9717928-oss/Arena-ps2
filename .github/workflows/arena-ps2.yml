@@ -1,4 +1,4 @@
-name: Arena PS2 - 0.3.0 Graphic Update
+name: Arena PS2 - 0.4.0 Visual Overhaul
 "on":
   workflow_dispatch:
   push:
@@ -11,9 +11,9 @@ name: Arena PS2 - 0.3.0 Graphic Update
       - 'scripts/apply_v03.py'
       - 'scripts/apply_v04.py'
       - 'scripts/apply_v030.zlib.b64'
-      - 'ARENA_0.3.0_GRAPHIC_UPDATE.md'
+      - 'ARENA_0.4.0_VISUAL_OVERHAUL.md'
       - 'dev-tests/arena_v025_logic.c'
-      - 'ARENA_0.3.0_GRAPHIC_UPDATE.md'
+      - 'ARENA_0.4.0_VISUAL_OVERHAUL.md'
       - '.github/workflows/arena-ps2.yml'
 jobs:
   build:
@@ -64,22 +64,22 @@ jobs:
         shell: sh
         run: |
           set -eu
-          mkdir -p out/ARENA_PS2_0.3.0_GRAPHIC_UPDATE
-          cp "$SRC/arena.elf" out/ARENA_PS2_0.3.0_GRAPHIC_UPDATE/ARENA_PS2_0.3.0_GRAPHIC_UPDATE.ELF
-          cp ARENA_0.3.0_GRAPHIC_UPDATE.md out/ARENA_PS2_0.3.0_GRAPHIC_UPDATE/LEIA-ME.md
-          cp "$SRC/tests.log" out/ARENA_PS2_0.3.0_GRAPHIC_UPDATE/RELATORIO_TESTES.log
-          tar -czf out/ARENA_PS2_0.3.0_GRAPHIC_UPDATE/CODIGO_FONTE.tar.gz -C "$SRC" .
-          printf 'Versao: Arena PS2 0.3.0 Graphic Update\nBranch: %s\nCommit: %s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > out/ARENA_PS2_0.3.0_GRAPHIC_UPDATE/BUILD_INFO.txt
+          mkdir -p out/ARENA_PS2_0.4.0_VISUAL_OVERHAUL
+          cp "$SRC/arena.elf" out/ARENA_PS2_0.4.0_VISUAL_OVERHAUL/ARENA_PS2_0.4.0_VISUAL_OVERHAUL.ELF
+          cp ARENA_0.4.0_VISUAL_OVERHAUL.md out/ARENA_PS2_0.4.0_VISUAL_OVERHAUL/LEIA-ME.md
+          cp "$SRC/tests.log" out/ARENA_PS2_0.4.0_VISUAL_OVERHAUL/RELATORIO_TESTES.log
+          tar -czf out/ARENA_PS2_0.4.0_VISUAL_OVERHAUL/CODIGO_FONTE.tar.gz -C "$SRC" .
+          printf 'Versao: Arena PS2 0.4.0 Visual Overhaul\nBranch: %s\nCommit: %s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > out/ARENA_PS2_0.4.0_VISUAL_OVERHAUL/BUILD_INFO.txt
           cd out
-          zip -qr ARENA_PS2_0.3.0_GRAPHIC_UPDATE.zip ARENA_PS2_0.3.0_GRAPHIC_UPDATE
+          zip -qr ARENA_PS2_0.4.0_VISUAL_OVERHAUL.zip ARENA_PS2_0.4.0_VISUAL_OVERHAUL
       - name: Disponibilizar arquivos oficiais
         uses: actions/upload-artifact@v4
         with:
-          name: ARENA_PS2_0.3.0_GRAPHIC_UPDATE
+          name: ARENA_PS2_0.4.0_VISUAL_OVERHAUL
           path: |
-            out/ARENA_PS2_0.3.0_GRAPHIC_UPDATE.zip
-            out/ARENA_PS2_0.3.0_GRAPHIC_UPDATE/ARENA_PS2_0.3.0_GRAPHIC_UPDATE.ELF
-            out/ARENA_PS2_0.3.0_GRAPHIC_UPDATE/CODIGO_FONTE.tar.gz
-            out/ARENA_PS2_0.3.0_GRAPHIC_UPDATE/LEIA-ME.md
-            out/ARENA_PS2_0.3.0_GRAPHIC_UPDATE/RELATORIO_TESTES.log
+            out/ARENA_PS2_0.4.0_VISUAL_OVERHAUL.zip
+            out/ARENA_PS2_0.4.0_VISUAL_OVERHAUL/ARENA_PS2_0.4.0_VISUAL_OVERHAUL.ELF
+            out/ARENA_PS2_0.4.0_VISUAL_OVERHAUL/CODIGO_FONTE.tar.gz
+            out/ARENA_PS2_0.4.0_VISUAL_OVERHAUL/LEIA-ME.md
+            out/ARENA_PS2_0.4.0_VISUAL_OVERHAUL/RELATORIO_TESTES.log
           if-no-files-found: error

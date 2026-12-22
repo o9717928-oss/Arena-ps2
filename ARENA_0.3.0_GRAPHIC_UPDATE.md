@@ -20,3 +20,6 @@ Reformulação cartunesca original inspirada em jogos de luta de plataforma 2D: 
 
 ## Validação
 Os testes de lógica e fluxo do projeto-base são executados no host. A compilação PS2 é executada no pipeline PS2SDK. Nenhum teste em hardware real é presumido; depende de validação no console.
+
+## Testes automatizados
+A bateria herdada da versão 0.2.5 foi executada sobre o código atualizado: 166 verificações, sem falhas. A compilação final para PS2 será anexada ao pacote desta versão.

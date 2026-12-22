@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Aplica a camada de codigo da Arena 0.3 Testes sobre a base v0.2."""
-# build tag: Arena 0.3 Testes - menu e luta com entradas independentes
+# build tag: Arena 0.3 Testes - diagnostico do teste de agarrar
 from pathlib import Path
 import shutil
 import sys

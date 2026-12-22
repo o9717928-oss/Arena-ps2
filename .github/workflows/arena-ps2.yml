@@ -1,4 +1,4 @@
-name: Arena PS2 - 0.3.0 Graphic Update
+name: Arena PS2 - 0.3.5 Graphic & Maps Update
 "on":
   workflow_dispatch:
   push:
@@ -11,7 +11,9 @@ name: Arena PS2 - 0.3.0 Graphic Update
       - 'scripts/apply_v03.py'
       - 'scripts/apply_v04.py'
       - 'scripts/apply_v030.zlib.b64'
-      - 'ARENA_0.3.0_GRAPHIC_UPDATE.md'
+      - 'scripts/apply_v035.py'
+      - 'ARENA_0.3.5_GRAPHIC_MAPS_UPDATE.md'
+      - 'ARENA_0.3.5_GRAPHIC_MAPS_UPDATE.md'
       - 'dev-tests/arena_v025_logic.c'
       - 'ARENA_0.3.0_GRAPHIC_UPDATE.md'
       - '.github/workflows/arena-ps2.yml'
@@ -44,6 +46,7 @@ jobs:
           python3 scripts/apply_v025.py "$SRC"
           base64 -d scripts/apply_v030.zlib.b64 | python3 -c 'import zlib,sys; open("scripts/apply_v030.py","wb").write(zlib.decompress(sys.stdin.buffer.read()))'
           python3 scripts/apply_v030.py "$SRC"
+          python3 scripts/apply_v035.py "$SRC"
       - name: Testes automatizados completos
         shell: sh
         run: |
@@ -64,12 +67,12 @@ jobs:
         shell: sh
         run: |
           set -eu
-          mkdir -p out/ARENA_PS2_0.3.0_GRAPHIC_UPDATE
+          mkdir -p out/ARENA_PS2_0.3.5_GRAPHIC_MAPS_UPDATE
           cp "$SRC/arena.elf" out/ARENA_PS2_0.3.0_GRAPHIC_UPDATE/ARENA_PS2_0.3.0_GRAPHIC_UPDATE.ELF
           cp ARENA_0.3.0_GRAPHIC_UPDATE.md out/ARENA_PS2_0.3.0_GRAPHIC_UPDATE/LEIA-ME.md
           cp "$SRC/tests.log" out/ARENA_PS2_0.3.0_GRAPHIC_UPDATE/RELATORIO_TESTES.log
           tar -czf out/ARENA_PS2_0.3.0_GRAPHIC_UPDATE/CODIGO_FONTE.tar.gz -C "$SRC" .
-          printf 'Versao: Arena PS2 0.3.0 Graphic Update\nBranch: %s\nCommit: %s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > out/ARENA_PS2_0.3.0_GRAPHIC_UPDATE/BUILD_INFO.txt
+          printf 'Versao: Arena PS2 0.3.5 Graphic Update & Maps Update\nBranch: %s\nCommit: %s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" > out/ARENA_PS2_0.3.0_GRAPHIC_UPDATE/BUILD_INFO.txt
           cd out
           zip -qr ARENA_PS2_0.3.0_GRAPHIC_UPDATE.zip ARENA_PS2_0.3.0_GRAPHIC_UPDATE
       - name: Disponibilizar arquivos oficiais

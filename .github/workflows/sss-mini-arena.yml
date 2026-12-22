@@ -2,7 +2,7 @@ name: SSS Mini Arena PS2 0.1 — Build ELF
 
 on:
   push:
-    branches: [sss-mini-arena-0.1]
+    branches: [main, sss-mini-arena-0.1]
     paths:
       - 'sss-mini-arena-ps2/**'
       - '.github/workflows/sss-mini-arena.yml'
@@ -17,21 +17,26 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install packaging tools
-        run: apk add --no-cache build-base zip
+        run: apk add --no-cache zip file
+
+      - name: Verify PS2 toolchain
+        run: |
+          set -eu
+          test -x "$PS2DEV/ee/bin/mips64r5900el-ps2-elf-gcc"
+          "$PS2DEV/ee/bin/mips64r5900el-ps2-elf-gcc" --version
+          ls -l "$PS2DEV/gsKit/lib"
 
       - name: Compile PS2 ELF
         working-directory: sss-mini-arena-ps2
-        shell: sh
         run: |
           set -eu
-          make clean || true
+          make clean
           make
           test -s SSS_Mini_Arena.elf
-          file SSS_Mini_Arena.elf || true
+          file SSS_Mini_Arena.elf
           ls -lh SSS_Mini_Arena.elf
 
       - name: Create USB-ready ZIP
-        shell: sh
         run: |
           set -eu
           mkdir -p out/SSS_Mini_Arena_PS2_0.1

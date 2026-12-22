@@ -113,6 +113,24 @@ replace_once(
 pad_c = src / "pad_ps2.c"
 replace_once(
     pad_c,
+    "static int  pad_open_ok[2];",
+    "static int  pad_open_ok[2];\nstatic int  pad_analog_mode[2];",
+    "estado do modo analogico",
+)
+replace_once(
+    pad_c,
+    "    if (state != PAD_STATE_STABLE && state != PAD_STATE_FINDCTP1) return 0;\n    if (padRead(port, 0, &st) == 0) return 0;",
+    "    if (state != PAD_STATE_STABLE && state != PAD_STATE_FINDCTP1) return 0;\n"
+    "    if (!pad_analog_mode[port]) {\n"
+    "        padSetMainMode(port, 0, PAD_MODE_DUALSHOCK, PAD_LOCK);\n"
+    "        pad_analog_mode[port] = 1;\n"
+    "        return 0;\n"
+    "    }\n"
+    "    if (padRead(port, 0, &st) == 0) return 0;",
+    "ativar modo DualShock analogico",
+)
+replace_once(
+    pad_c,
     "        pad_open_ok[port] = padPortOpen(port, 0, padbuf[port]);\n        if (!pad_open_ok[port]) printf(\"arena: padPortOpen(%d) falhou\\n\", port);",
     "        pad_open_ok[port] = padPortOpen(port, 0, padbuf[port]);\n        if (!pad_open_ok[port]) printf(\"arena: padPortOpen(%d) falhou\\n\", port);",
     "confirmar inicializacao do controle",

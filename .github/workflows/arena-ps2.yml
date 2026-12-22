@@ -50,6 +50,7 @@ jobs:
         shell: sh
         run: |
           set -eu
+          if [ -f "$SRC/tests/test_app.c" ]; then echo "===== TEST_APP.C ORIGINAL ====="; cat "$SRC/tests/test_app.c"; fi
           python3 scripts/apply_v03.py "$SRC"
           grep -q 'IN_MENU_LEFT' "$SRC/src/game.h"
           grep -q 'st.ljoy_h' "$SRC/src/pad_ps2.c"
